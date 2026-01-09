@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+sqlmodel
+aiosqlite
+chromadb
+openai
+beautifulsoup4
+httpx
+pydantic-settings
+python-dotenv

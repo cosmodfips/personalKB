@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KB Agent Dashboard</title>
+    <style>
+        :root {
+            --bg-color: #0e0e0e;
+            --sidebar-bg: #1a1a1a;
+            --text-color: #ffffff;
+            --accent-color: #007bff;
+            --border-color: #333;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar (KB List) */
+        .sidebar {
+            width: 300px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+            font-size: 18px;
+            color: var(--accent-color);
+        }
+
+        .task-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .task-item {
+            background: #252525;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .task-item:hover {
+            background: #333;
+        }
+
+        .task-status {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            background: #444;
+            margin-bottom: 5px;
+        }
+        .task-status.completed { background: #28a745; color: white; }
+        .task-status.pending { background: #ffc107; color: black; }
+        .task-status.failed { background: #dc3545; color: white; }
+
+        /* Main Content (Chat) */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .chat-container {
+            flex: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: #141414;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-history {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            max-width: 80%;
+        }
+
+        .message.user {
+            margin-left: auto;
+            background: var(--accent-color);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 12px 12px 0 12px;
+        }
+
+        .message.bot {
+            margin-right: auto;
+            background: #2a2a2a;
+            color: #ddd;
+            padding: 10px 15px;
+            border-radius: 12px 12px 12px 0;
+        }
+
+        .input-area {
+            padding: 20px;
+            background: var(--sidebar-bg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: #0e0e0e;
+            color: white;
+            outline: none;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h2>📚 Knowledge Base</h2>
+        <div class="task-list" id="taskList">
+            <!-- Tasks will be loaded here -->
+            <div style="text-align: center; color: #666; margin-top: 20px;">Loading...</div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="chat-container">
+            <div class="chat-history" id="chatHistory">
+                <div class="message bot">Hello! I'm your Personal Knowledge Agent. Ask me anything about your saved documents.</div>
+            </div>
+            <div class="input-area">
+                <input type="text" id="questionInput" placeholder="Ask a question..." onkeypress="handleKeyPress(event)">
+                <button onclick="askQuestion()">Send</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = '/api/v1';
+
+        // Load Tasks
+        async function loadTasks() {
+            try {
+                const res = await fetch(`${API_BASE}/tasks/?limit=20`);
+                const data = await res.json();
+                const container = document.getElementById('taskList');
+                container.innerHTML = '';
+
+                data.data.forEach(task => {
+                    const div = document.createElement('div');
+                    div.className = 'task-item';
+                    div.innerHTML = `
+                        <span class="task-status ${task.status.toLowerCase()}">${task.status}</span>
+                        <div style="font-weight: bold; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            ${task.url}
+                        </div>
+                        <div style="font-size: 12px; color: #888;">
+                            ID: ${task.id} • ${new Date(task.created_at).toLocaleDateString()}
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            } catch (e) {
+                console.error("Failed to load tasks", e);
+            }
+        }
+
+        // Chat Logic
+        async function askQuestion() {
+            const input = document.getElementById('questionInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            // Add User Message
+            addMessage(text, 'user');
+            input.value = '';
+
+            // Loading state
+            const loadingId = addMessage("Thinking...", 'bot');
+
+            try {
+                // Since we haven't implemented a dedicated Chat API endpoint in app/routers yet,
+                // we'll mock the integration here or assume a future /chat endpoint.
+                // FOR NOW: I will simulate a response because the RAG logic is currently only in a script (test_rag.py).
+                // TODO: The user needs to know that the Chat API endpoint needs to be created in Python first.
+                // But to fulfill the "Dashboard" requirement, I will add a placeholder note.
+                
+                // Real implementation would be:
+                // const res = await fetch(`${API_BASE}/chat`, { method: 'POST', body: JSON.stringify({query: text}) });
+                
+                setTimeout(() => {
+                    updateMessage(loadingId, "⚠️ The Chat API endpoint (`/api/v1/chat`) is not yet implemented in the backend. Please ask the developer to expose the RAG logic via API.");
+                }, 1000);
+
+            } catch (e) {
+                updateMessage(loadingId, "Error: " + e.message);
+            }
+        }
+
+        function addMessage(text, sender) {
+            const history = document.getElementById('chatHistory');
+            const div = document.createElement('div');
+            div.className = `message ${sender}`;
+            div.textContent = text;
+            div.id = 'msg-' + Date.now();
+            history.appendChild(div);
+            history.scrollTop = history.scrollHeight;
+            return div.id;
+        }
+
+        function updateMessage(id, newText) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = newText;
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') askQuestion();
+        }
+
+        // Init
+        loadTasks();
+    </script>
+</body>
+</html>

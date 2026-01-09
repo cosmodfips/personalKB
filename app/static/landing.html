@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal KB Agent - Your Second Brain</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* 
+         * Theme Variables & Core Styles
+         */
+        :root {
+            --bg-color: #050505;
+            --card-bg: #111;
+            --text-main: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent-primary: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --gradient-text: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            --border-color: #222;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        ul { list-style: none; padding: 0; }
+
+        /* 
+         * Navbar 
+         */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .lang-switch {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 5px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        .lang-switch:hover {
+            border-color: var(--accent-primary);
+            color: var(--text-main);
+        }
+
+        .cta-button {
+            background: var(--accent-primary);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px var(--accent-glow);
+        }
+
+        /* 
+         * Hero Section 
+         */
+        .hero {
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 120px 20px 60px;
+            background: radial-gradient(circle at 50% 30%, #1a1a2e 0%, #050505 60%);
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: clamp(40px, 5vw, 72px);
+            line-height: 1.1;
+            margin-bottom: 24px;
+            background: linear-gradient(180deg, #fff 0%, #ccc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fadeUp 0.8s ease-out;
+        }
+
+        .hero p {
+            font-size: clamp(16px, 2vw, 20px);
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin-bottom: 40px;
+            animation: fadeUp 0.8s ease-out 0.2s backwards;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 20px;
+            animation: fadeUp 0.8s ease-out 0.4s backwards;
+        }
+
+        .outline-btn {
+            border: 1px solid var(--border-color);
+            padding: 12px 30px;
+            border-radius: 30px;
+            color: var(--text-main);
+        }
+        .outline-btn:hover {
+            border-color: var(--text-main);
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* 
+         * Section Styles 
+         */
+        section {
+            padding: 80px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        .section-title h2 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        .section-title p {
+            color: var(--text-secondary);
+        }
+
+        /* Features Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            border-radius: 16px;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-5px);
+        }
+
+        .card h3 { font-size: 20px; margin-top: 0; }
+        .card p { color: var(--text-secondary); font-size: 14px; }
+        .icon { font-size: 32px; margin-bottom: 15px; display: block; }
+
+        /* 
+         * Documentation & API 
+         */
+        .code-block {
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            border: 1px solid #333;
+            margin: 10px 0;
+            color: #d4d4d4;
+        }
+        .keyword { color: #569cd6; }
+        .string { color: #ce9178; }
+        .comment { color: #6a9955; }
+
+        .api-endpoint {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-family: monospace;
+        }
+        .method {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .method.get { background: #61affe; color: #000; }
+        .method.post { background: #49cc90; color: #000; }
+
+        /* 
+         * Footer 
+         */
+        footer {
+            text-align: center;
+            padding: 60px 20px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 36px; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">KB Agent</div>
+        <div class="nav-actions">
+            <button class="lang-switch" onclick="toggleLanguage()" id="langBtn">CN / EN</button>
+            <a href="/dashboard" class="cta-button" data-i18n="launch_app">Launch App</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+        <h1 data-i18n="hero_title">Build Your Second Brain<br>With Local AI</h1>
+        <p data-i18n="hero_desc">Capture web content instantly, store it in a vector database, and chat with your knowledge base using RAG technology.</p>
+        <div class="hero-btns">
+            <a href="/dashboard" class="cta-button" style="padding: 12px 30px; font-size: 16px;" data-i18n="get_started">Get Started</a>
+            <a href="#docs" class="outline-btn" data-i18n="read_docs">Documentation</a>
+        </div>
+    </header>
+
+    <!-- Features -->
+    <section id="features">
+        <div class="section-title">
+            <h2 data-i18n="features_title">Why KB Agent?</h2>
+            <p data-i18n="features_subtitle">A complete workflow from data ingestion to intelligent retrieval.</p>
+        </div>
+        <div class="grid">
+            <div class="card">
+                <span class="icon">🌐</span>
+                <h3 data-i18n="feat_1_title">Web Clipper</h3>
+                <p data-i18n="feat_1_desc">Browser extension to capture articles, blogs, and documentation with one click. Auto-cleans clutter.</p>
+            </div>
+            <div class="card">
+                <span class="icon">🧠</span>
+                <h3 data-i18n="feat_2_title">Vector Memory</h3>
+                <p data-i18n="feat_2_desc">Content is chunked, embedded, and stored in ChromaDB for semantic search capabilities.</p>
+            </div>
+            <div class="card">
+                <span class="icon">🤖</span>
+                <h3 data-i18n="feat_3_title">RAG Chat</h3>
+                <p data-i18n="feat_3_desc">Chat with your data. No hallucinations—answers are grounded in your saved documents.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Deployment / Docs -->
+    <section id="docs">
+        <div class="section-title">
+            <h2 data-i18n="deploy_title">Deployment & API</h2>
+            <p data-i18n="deploy_subtitle">Built for developers. Easy to host, easy to extend.</p>
+        </div>
+
+        <div class="grid">
+            <!-- Deployment -->
+            <div class="card">
+                <h3 data-i18n="docker_deploy">Docker Deployment</h3>
+                <p data-i18n="docker_desc">Deploy locally or on your server using Docker Compose. Data is persisted in volumes.</p>
+                <div class="code-block">
+                    <span class="comment"># 1. Configure Environment</span><br>
+                    export SILICONFLOW_API_KEY=<span class="string">"sk-..."</span><br><br>
+                    <span class="comment"># 2. Run with Docker Compose</span><br>
+                    docker-compose up -d
+                </div>
+            </div>
+
+            <!-- API -->
+            <div class="card">
+                <h3 data-i18n="api_access">API Access</h3>
+                <p data-i18n="api_desc">Full RESTful API support. Integrate with your own frontend or workflow automation.</p>
+                <div class="api-endpoint">
+                    <span class="method post">POST</span> /api/v1/tasks/
+                </div>
+                <div class="api-endpoint">
+                    <span class="method get">GET</span> /api/v1/tasks/{id}
+                </div>
+                <p style="margin-top: 10px; font-size: 13px; color: #666;" data-i18n="api_note">
+                    * Explore the interactive documentation at <span style="color: #fff;">/docs</span> after starting the server.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <footer>
+        <p data-i18n="contact_text">Have questions? Contact me via QQ Email.</p>
+        <p style="color: var(--accent-primary);">📧 12345678@qq.com</p>
+        <p style="margin-top: 20px; font-size: 12px; opacity: 0.5;">&copy; 2026 Personal KB Agent. Open Source Project.</p>
+    </footer>
+
+    <script>
+        const i18n = {
+            en: {
+                launch_app: "Launch App",
+                hero_title: "Build Your Second Brain<br>With Local AI",
+                hero_desc: "Capture web content instantly, store it in a vector database, and chat with your knowledge base using RAG technology.",
+                get_started: "Get Started",
+                read_docs: "Documentation",
+                features_title: "Why KB Agent?",
+                features_subtitle: "A complete workflow from data ingestion to intelligent retrieval.",
+                feat_1_title: "Web Clipper",
+                feat_1_desc: "Browser extension to capture articles, blogs, and documentation with one click. Auto-cleans clutter.",
+                feat_2_title: "Vector Memory",
+                feat_2_desc: "Content is chunked, embedded, and stored in ChromaDB for semantic search capabilities.",
+                feat_3_title: "RAG Chat",
+                feat_3_desc: "Chat with your data. No hallucinations—answers are grounded in your saved documents.",
+                deploy_title: "Deployment & API",
+                deploy_subtitle: "Built for developers. Easy to host, easy to extend.",
+                docker_deploy: "Docker Deployment",
+                docker_desc: "Deploy locally or on your server using Docker Compose. Data is persisted in volumes.",
+                api_access: "API Access",
+                api_desc: "Full RESTful API support. Integrate with your own frontend or workflow automation.",
+                api_note: "* Explore the interactive documentation at /docs after starting the server.",
+                contact_text: "Have questions? Contact me via QQ Email."
+            },
+            zh: {
+                launch_app: "进入应用",
+                hero_title: "构建你的 AI 第二大脑<br>本地化知识库",
+                hero_desc: "一键剪藏网页内容，自动向量化存储，利用 RAG 技术与你的私人知识库进行深度对话。",
+                get_started: "立即开始",
+                read_docs: "查看文档",
+                features_title: "核心功能",
+                features_subtitle: "从数据采集到智能检索的完整工作流",
+                feat_1_title: "网页剪藏插件",
+                feat_1_desc: "浏览器插件一键保存文章、博客和文档。自动清洗广告，保留核心内容。",
+                feat_2_title: "向量化记忆",
+                feat_2_desc: "内容自动切片、Embedding 并存入 ChromaDB，支持语义级的高精度检索。",
+                feat_3_title: "RAG 智能问答",
+                feat_3_desc: "与你的数据对话。拒绝大模型幻觉，所有回答均基于你保存的真实文档。",
+                deploy_title: "部署与 API",
+                deploy_subtitle: "为开发者打造。易于部署，易于扩展。",
+                docker_deploy: "Docker 容器化部署",
+                docker_desc: "支持 Docker Compose 一键启动。数据通过 Volume 持久化存储，安全可控。",
+                api_access: "API 开放接口",
+                api_desc: "提供完整的 RESTful API。可轻松集成到你自己的前端应用或自动化工作流中。",
+                api_note: "* 启动服务后访问 /docs 查看交互式 API 文档。",
+                contact_text: "有问题？欢迎通过 QQ 邮箱联系我。"
+            }
+        };
+
+        let currentLang = 'en';
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'zh' : 'en';
+            document.getElementById('langBtn').textContent = currentLang === 'en' ? 'CN / EN' : 'EN / 中';
+            updateContent();
+        }
+
+        function updateContent() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[currentLang][key]) {
+                    el.innerHTML = i18n[currentLang][key]; // Use innerHTML to allow <br>
+                }
+            });
+        }
+    </script>
+</body>
+</html>
