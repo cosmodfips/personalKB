@@ -16,11 +16,17 @@ class Settings(BaseSettings):
     DB_PATH: str = os.path.join(DATA_DIR, "kb.sqlite")
     VECTOR_DB_PATH: str = os.path.join(DATA_DIR, "chroma_db")
     
-    # LLM & Embedding 配置 (SiliconFlow)
+    # LLM & Embedding 配置
+    # 支持 SiliconFlow 或 本地 Ollama
+    # 如果使用 Ollama:
+    # 1. 设置 SILICONFLOW_BASE_URL="http://localhost:11434/v1/"
+    # 2. 设置 SILICONFLOW_API_KEY="ollama" (任意非空字符串)
+    # 3. 修改 CHAT_MODEL 为你的 ollama 模型名称 (如 "llama3", "mistral")
+    # 4. 修改 EMBEDDING_MODEL 为你的 ollama embedding 模型 (如 "nomic-embed-text")
     SILICONFLOW_API_KEY: str
     SILICONFLOW_BASE_URL: str = "https://api.siliconflow.cn/v1/"
-    EMBEDDING_MODEL: str = "BAAI/bge-m3"
-    CHAT_MODEL: str = "Qwen/Qwen3-8B"
+    EMBEDDING_MODEL: str = "BAAI/bge-m3" # 修改此处以更换 Embedding 模型
+    CHAT_MODEL: str = "Qwen/Qwen3-8B"   # 修改此处以更换 LLM 模型
     
     # 性能控制 (资源感知 - 修正版)
     # 剩余内存仅 2GB，保守起见默认并发设为 1
