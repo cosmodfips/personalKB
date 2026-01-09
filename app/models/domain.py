@@ -21,6 +21,7 @@ class TaskSource(str, Enum):
 class Task(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     url: str = Field(index=True, unique=True)  # 唯一索引，防止重复提交
+    title: Optional[str] = Field(default=None, description="任务标题/页面标题")
     status: TaskStatus = Field(default=TaskStatus.PENDING)
     source: TaskSource = Field(default=TaskSource.CRAWLER) # 任务来源
     created_at: datetime = Field(default_factory=datetime.utcnow)
@@ -52,3 +53,20 @@ class Document(SQLModel, table=True):
     
     # 原始任务ID
     task_id: Optional[int] = Field(default=None, foreign_key="task.id")
+
+# --- 会话管理模型 ---
+
+class ChatSession(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    title: str = Field(default="New Chat")
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+class ChatMessage(SQLModel, table=True):
+    id: int = Field(default=None, primary_key=True)
+    session_id: uuid.UUID = Field(foreign_key="chatsession.id", index=True)
+    role: str = Field(..., description="user or assistant")
+    content: str = Field(...)
+    # 可选：引用来源 (JSON 列表)
+    sources: Optional[List[str]] = Field(default=None, sa_type=JSON)
+    created_at: datetime = Field(default_factory=datetime.utcnow)

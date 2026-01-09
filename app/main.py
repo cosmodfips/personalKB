@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 import asyncio
 from app.config import settings
-from app.routers import tasks
+from app.routers import tasks, chat, sessions
 from app.services.queue import worker
 
 @asynccontextmanager
@@ -53,6 +53,8 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 # 注册路由
 app.include_router(tasks.router, prefix=f"{settings.API_V1_STR}/tasks", tags=["Tasks"])
+app.include_router(chat.router, prefix=f"{settings.API_V1_STR}/chat", tags=["Chat"])
+app.include_router(sessions.router, prefix=f"{settings.API_V1_STR}/sessions", tags=["Sessions"])
 
 @app.get("/")
 async def root():

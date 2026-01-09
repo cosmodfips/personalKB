@@ -5,7 +5,7 @@ from typing import List, Optional
 
 from app.core.database import get_session
 from app.models.domain import Task, TaskStatus, Document
-from app.models.api import TaskCreate, TaskRead, PaginatedResponse
+from app.models.api import TaskCreate, TaskRead, TaskUpdate, PaginatedResponse
 
 router = APIRouter()
 
@@ -165,6 +165,43 @@ async def get_task(
         )
     return task
 
+@router.patch(
+    "/{task_id}",
+    response_model=TaskRead,
+    summary="Update task",
+    description="Update task details like title."
+)
+async def update_task(
+    task_id: int,
+    task_update: TaskUpdate,
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    更新任务 (目前支持修改标题)
+    """
+    task = await session.get(Task, task_id)
+    if not task:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Task with ID {task_id} not found"
+        )
+    
+    if task_update.title is not None:
+        task.title = task_update.title
+        
+        # 如果有关联文档，同步更新文档标题 (可选，保持一致性)
+        if task.document_id:
+            doc = await session.get(Document, task.document_id)
+            if doc:
+                doc.title = task_update.title
+                session.add(doc)
+    
+    task.updated_at = func.now()
+    session.add(task)
+    await session.commit()
+    await session.refresh(task)
+    return task
+
 @router.get(
     "/", 
     response_model=dict,
@@ -204,3 +241,42 @@ async def list_tasks(
             "offset": offset
         }
     }
+
+@router.delete("/{task_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete a task")
+async def delete_task(
+    task_id: int,
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    删除任务及相关数据 (Document, Vector Data)
+    """
+    # 1. 获取任务
+    task = await session.get(Task, task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    # 2. 获取关联文档 (如果有)
+    doc_id_to_delete = None
+    if task.document_id:
+        doc_id_to_delete = str(task.document_id)
+        # 删除 Document 记录
+        stmt = select(Document).where(Document.id == task.document_id)
+        result = await session.execute(stmt)
+        doc = result.scalar_one_or_none()
+        if doc:
+            await session.delete(doc)
+
+    # 3. 删除任务
+    await session.delete(task)
+    await session.commit()
+
+    # 4. 删除向量库数据 (如果在 Vector Store 中)
+    if doc_id_to_delete:
+        try:
+            # 动态导入避免循环依赖
+            from app.services.vector_store import vector_store
+            vector_store.delete_document(doc_id_to_delete)
+        except Exception as e:
+            print(f"Warning: Failed to delete vector data: {e}")
+    
+    return None

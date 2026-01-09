@@ -25,10 +25,14 @@ class TaskCreate(BaseModel):
     title: Optional[str] = Field(default=None, description="[插件] 页面标题")
     content: Optional[str] = Field(default=None, description="[插件] 直接提交的正文内容")
 
+class TaskUpdate(BaseModel):
+    title: Optional[str] = Field(default=None, description="更新任务标题")
+
 # 任务响应详情
 class TaskRead(BaseModel):
     id: int
     url: HttpUrl
+    title: Optional[str] = None
     status: TaskStatus
     source: TaskSource
     created_at: datetime
@@ -47,4 +51,38 @@ class DocumentRead(BaseModel):
     summary: Optional[str] = None
     media_type: str
     tags: List[str] = []
+    created_at: datetime
+
+# --- Chat Schema ---
+
+class ChatRequest(BaseModel):
+    query: str = Field(..., description="User question")
+    limit: int = Field(default=3, ge=1, le=10, description="Number of context chunks to retrieve")
+    session_id: Optional[uuid.UUID] = Field(default=None, description="Optional session ID for context memory")
+
+class ChatResponse(BaseModel):
+    answer: str
+    sources: List[str] = []
+    context: Optional[str] = None # Debug info
+    session_id: Optional[uuid.UUID] = None
+
+# --- Session API Schema ---
+
+class SessionCreate(BaseModel):
+    title: Optional[str] = "New Chat"
+
+class SessionRead(BaseModel):
+    id: uuid.UUID
+    title: str
+    created_at: datetime
+    updated_at: datetime
+
+class SessionUpdate(BaseModel):
+    title: str
+
+class MessageRead(BaseModel):
+    id: int
+    role: str
+    content: str
+    sources: Optional[List[str]] = None
     created_at: datetime

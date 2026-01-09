@@ -95,6 +95,43 @@ class VectorStore:
             logger.error(f"Query failed: {e}")
             return []
 
+    def query_with_sources(self, query_text: str, n_results: int = 5) -> List[Dict[str, Any]]:
+        """
+        查询相似文档并返回元数据
+        Returns: [{"text": "...", "metadata": {...}}, ...]
+        """
+        try:
+            results = self.collection.query(
+                query_texts=[query_text],
+                n_results=n_results
+            )
+            
+            output = []
+            if results["documents"] and results["metadatas"]:
+                docs = results["documents"][0]
+                metas = results["metadatas"][0]
+                for doc, meta in zip(docs, metas):
+                    output.append({"text": doc, "metadata": meta})
+            return output
+        except Exception as e:
+            logger.error(f"Query failed: {e}")
+            return []
+
+    def delete_document(self, doc_id: str):
+        """
+        删除指定文档的所有切片
+        doc_id: Document UUID string
+        """
+        try:
+            # ChromaDB 的 delete 支持 where 过滤
+            self.collection.delete(
+                where={"doc_id": doc_id}
+            )
+            logger.info(f"Deleted vectors for doc_id: {doc_id}")
+        except Exception as e:
+            logger.error(f"Failed to delete vectors for doc_id {doc_id}: {e}")
+            raise e
+
     def count(self) -> int:
         return self.collection.count()
 

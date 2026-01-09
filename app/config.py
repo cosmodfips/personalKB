@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "Personal KB Agent"
     API_V1_STR: str = "/api/v1"
     SECRET_KEY: str
+    DEBUG: bool = False
     
     # 路径配置
     # 使用绝对路径以避免不同启动目录导致的问题
@@ -16,7 +17,7 @@ class Settings(BaseSettings):
     VECTOR_DB_PATH: str = os.path.join(DATA_DIR, "chroma_db")
     
     # LLM & Embedding 配置 (SiliconFlow)
-    SILICONFLOW_API_KEY: str = "sk-rvibdwjhmbogmmsbtgrpvndqfjybjzkzwvkwiijrqpxggrlt"
+    SILICONFLOW_API_KEY: str
     SILICONFLOW_BASE_URL: str = "https://api.siliconflow.cn/v1/"
     EMBEDDING_MODEL: str = "BAAI/bge-m3"
     CHAT_MODEL: str = "Qwen/Qwen3-8B"
